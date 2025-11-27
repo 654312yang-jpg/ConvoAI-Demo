@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI Agents - Call Agents</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        /* Phone Container */
+        .phone-container {
+            width: 375px;
+            height: 812px;
+            background-color: #000;
+            border-radius: 40px;
+            padding: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Phone Screen */
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            background-color: #1a1d29;
+            border-radius: 32px;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Notch */
+        .phone-notch {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 28px;
+            background-color: #000;
+            border-radius: 0 0 20px 20px;
+            z-index: 1000;
+        }
+
+        /* App Content Wrapper */
+        .app-content {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding-bottom: 80px;
+            padding-top: 28px; /* Space for notch */
+        }
+
+        /* Hide scrollbar but keep functionality */
+        .app-content::-webkit-scrollbar {
+            width: 0;
+            display: none;
+        }
+
+        /* Responsive: On actual mobile devices, remove phone frame */
+        @media (max-width: 768px) {
+            body {
+                padding: 0;
+                background-color: #1a1d29;
+            }
+
+            .phone-container {
+                width: 100%;
+                height: 100vh;
+                border-radius: 0;
+                padding: 0;
+                box-shadow: none;
+            }
+
+            .phone-screen {
+                border-radius: 0;
+            }
+
+            .phone-notch {
+                display: none;
+            }
+
+            .app-content {
+                padding-top: 0;
+            }
+        }
+
+        /* Header */
+        .header {
+            background-color: #1a1d29;
+            padding: 20px 20px 0 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+            border: none;
+            background-color: transparent;
+            color: #8b8d98;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #ffffff;
+        }
+
+        /* Search Box */
+        .search-container {
+            padding: 0 20px 20px 20px;
+            background-color: #1a1d29;
+            position: sticky;
+            top: 60px;
+            z-index: 99;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background-color: #2a2d3a;
+            border-radius: 12px;
+            padding: 12px 16px;
+            gap: 10px;
+        }
+
+        .search-box input {
+            flex: 1;
+            background: none;
+            border: none;
+            color: #ffffff;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .search-box input::placeholder {
+            color: #6b6d7a;
+        }
+
+        .search-icon {
+            font-size: 18px;
+            color: #6b6d7a;
+        }
+
+        /* Main Content */
+        .content {
+            padding: 0 20px;
+            padding-right: 50px; /* Make room for alphabet index */
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #8b8d98;
+            margin: 24px 0 12px 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Country Card */
+        .country-card {
+            background-color: #2a2d3a;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            transition: transform 0.2s;
+        }
+
+        .country-card:active {
+            transform: scale(0.98);
+        }
+
+        .country-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .country-flag {
+            font-size: 32px;
+        }
+
+        .country-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .agent-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .agent-button {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .agent-button.outbound {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #ffffff;
+        }
+
+        .agent-button.outbound:active {
+            transform: scale(0.95);
+            opacity: 0.9;
+        }
+
+        .agent-button.inbound {
+            background-color: #3a3d4a;
+            color: #00d9a3;
+            border: 1px solid #00d9a3;
+        }
+
+        .agent-button.inbound:active {
+            transform: scale(0.95);
+            opacity: 0.9;
+        }
+
+        /* Alphabet Index */
+        .alphabet-index {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            z-index: 90;
+            padding: 8px 4px;
+            background-color: rgba(26, 29, 41, 0.8);
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        .alphabet-letter {
+            font-size: 10px;
+            color: #667eea;
+            font-weight: 600;
+            padding: 2px 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            border-radius: 4px;
+        }
+
+        .alphabet-letter:active {
+            background-color: #667eea;
+            color: #ffffff;
+            transform: scale(1.2);
+        }
+
+        .alphabet-letter.inactive {
+            color: #4a4d5a;
+            cursor: default;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: #1a1d29;
+            padding: 12px 20px 20px 20px;
+            display: flex;
+            justify-content: space-around;
+            border-top: 1px solid #2a2d3a;
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-icon {
+            font-size: 24px;
+        }
+
+        .nav-item.active .nav-icon {
+            color: #667eea;
+        }
+
+        .nav-item:not(.active) .nav-icon {
+            color: #6b6d7a;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6b6d7a;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .empty-state-text {
+            font-size: 16px;
+        }
+
+        /* Smooth scroll */
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+<body>
+    <!-- Phone Container -->
+    <div class="phone-container">
+        <div class="phone-screen">
+            <!-- Notch -->
+            <div class="phone-notch"></div>
+            
+            <!-- App Content -->
+            <div class="app-content">
+                <!-- Header with Tabs -->
+                <div class="header">
+                    <div class="tabs">
+                        <button class="tab" onclick="switchTab('official')">Official AI Agents</button>
+                        <button class="tab active" onclick="switchTab('call')">Call Agents</button>
+                    </div>
+                </div>
+
+                <!-- Search Box -->
+                <div class="search-container">
+                    <div class="search-box">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="searchInput" placeholder="Search countries..." oninput="filterCountries()">
+                    </div>
+                </div>
+
+                <!-- Main Content -->
+                <div class="content" id="countryList">
+                    <!-- Countries will be dynamically inserted here -->
+                </div>
+
+                <!-- Alphabet Index -->
+                <div class="alphabet-index" id="alphabetIndex">
+                    <!-- Alphabet letters will be dynamically inserted here -->
+                </div>
+            </div>
+
+            <!-- Bottom Navigation -->
+            <div class="bottom-nav">
+                <div class="nav-item active">
+                    <div class="nav-icon">🏠</div>
+                </div>
+                <div class="nav-item">
+                    <div class="nav-icon">💬</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Country data
+        const countries = [
+            { name: 'Chile', flag: '🇨🇱', letter: 'C' },
+            { name: 'India', flag: '🇮🇳', letter: 'I' },
+            { name: 'Japan', flag: '🇯🇵', letter: 'J' },
+            { name: 'Korea', flag: '🇰🇷', letter: 'K' },
+            { name: 'United States', flag: '🇺🇸', letter: 'U' }
+        ];
+
+        // Sort countries alphabetically
+        countries.sort((a, b) => a.name.localeCompare(b.name));
+
+        // Get unique letters
+        const letters = [...new Set(countries.map(c => c.letter))].sort();
+        const allLetters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+        // Render countries
+        function renderCountries(filteredCountries = countries) {
+            const countryList = document.getElementById('countryList');
+            
+            if (filteredCountries.length === 0) {
+                countryList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔍</div>
+                        <div class="empty-state-text">No countries found</div>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            let currentLetter = '';
+
+            filteredCountries.forEach(country => {
+                // Add section title for new letter
+                if (country.letter !== currentLetter) {
+                    currentLetter = country.letter;
+                    html += `<div class="section-title" id="section-${currentLetter}">${currentLetter}</div>`;
+                }
+
+                // Add country card
+                html += `
+                    <div class="country-card">
+                        <div class="country-header">
+                            <span class="country-flag">${country.flag}</span>
+                            <span class="country-name">${country.name}</span>
+                        </div>
+                        <div class="agent-buttons">
+                            <button class="agent-button outbound" onclick="openAgent('${country.name}', 'Outbound')">
+                                📞 Outbound
+                            </button>
+                            <button class="agent-button inbound" onclick="openAgent('${country.name}', 'Inbound')">
+                                📞 Inbound
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            countryList.innerHTML = html;
+        }
+
+        // Render alphabet index
+        function renderAlphabetIndex() {
+            const alphabetIndex = document.getElementById('alphabetIndex');
+            let html = '';
+
+            allLetters.forEach(letter => {
+                const isActive = letters.includes(letter);
+                const className = isActive ? 'alphabet-letter' : 'alphabet-letter inactive';
+                const onclick = isActive ? `onclick="scrollToLetter('${letter}')"` : '';
+                html += `<div class="${className}" ${onclick}>${letter}</div>`;
+            });
+
+            alphabetIndex.innerHTML = html;
+        }
+
+        // Scroll to letter section
+        function scrollToLetter(letter) {
+            const section = document.getElementById(`section-${letter}`);
+            if (section) {
+                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // Filter countries based on search
+        function filterCountries() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = countries.filter(country => 
+                country.name.toLowerCase().includes(searchTerm)
+            );
+            renderCountries(filtered);
+        }
+
+        // Open agent (placeholder function)
+        function openAgent(country, type) {
+            alert(`Opening ${country} ${type} Agent\n\nThis is a prototype. In the actual app, this will navigate to the agent conversation interface.`);
+        }
+
+        // Switch tabs (placeholder function)
+        function switchTab(tab) {
+            if (tab === 'official') {
+                alert('This prototype only shows the Call Agents tab.\n\nThe Official AI Agents tab is already implemented in your app.');
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            renderCountries();
+            renderAlphabetIndex();
+        });
+    </script>
+</body>
+</html>
+
